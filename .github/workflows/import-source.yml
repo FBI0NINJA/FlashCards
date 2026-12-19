@@ -1,0 +1,21 @@
+name: import-source
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the source bundle
+        run: |
+          unzip -o flashcards-source.zip -d .
+          rm -f flashcards-source.zip
+      - name: Commit as Ahmed Sayed
+        run: |
+          git config user.name "Ahmed Sayed"
+          git config user.email "FBI0NINJA@users.noreply.github.com"
+          git add -A
+          git commit -m "Add the FlashCards source" || echo "nothing to commit"
+          git push
