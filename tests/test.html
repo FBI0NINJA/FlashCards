@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>FlashCards checks</title></head>
+<body>
+<h1>Deck checks</h1>
+<pre id="out">running…</pre>
+<script src="../app/src/main/assets/app.js"></script>
+<script>
+var F = window.FlashCards, lines = [], pass = 0, fail = 0;
+function check(name, ok, detail) {
+  if (ok) { pass++; lines.push('PASS ' + name); }
+  else { fail++; lines.push('FAIL ' + name + (detail ? ' :: ' + detail : '')); }
+}
+function eq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+/* Parsing */
+check('splits on =', eq(F.parseCards('2+2 = 4'), [{ q: '2+2', a: '4' }]));
+check('splits on |', eq(F.parseCards('عاصمة مصر | القاهرة'), [{ q: 'عاصمة مصر', a: 'القاهرة' }]));
+check('trims both sides', eq(F.parseCards('  A   =   B  '), [{ q: 'A', a: 'B' }]));
+check('skips blank lines', eq(F.parseCards('A=1\n\n\nB=2'), [{ q: 'A', a: '1' }, { q: 'B', a: '2' }]));
+check('keeps = inside the answer', eq(F.parseCards('x = y = z'), [{ q: 'x', a: 'y = z' }]));
+check('a line without a separator is a question only', eq(F.parseCards('only a question'), [{ q: 'only a question', a: '' }]));
+check('empty text gives no cards', eq(F.parseCards(''), []));
+check('handles crlf', eq(F.parseCards('A=1\r\nB=2'), [{ q: 'A', a: '1' }, { q: 'B', a: '2' }]));
+check('drops a line with an empty question', eq(F.parseCards('= answer only'), []));
+check('keeps an empty answer', eq(F.parseCards('Q ='), [{ q: 'Q', a: '' }]));
+
+/* Shuffle */
+var order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+var mixed = F.shuffle(order, function () { return 0.37; });
+check('shuffle keeps every card', eq(mixed.slice().sort(function (a, b) { return a - b; }), order));
+check('shuffle does not mutate the input', eq(order, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]));
+var seen = {};
+for (var k = 0; k < 30; k++) seen[F.shuffle(order).join('')] = true;
+check('shuffle gives different orders', Object.keys(seen).length > 5, Object.keys(seen).length + ' orders');
+
+/* Advancing */
+var queue = [0, 1, 2];
+var a1 = F.advance(queue, 0, false);
+check('knowing a card moves on', a1.pos === 1 && eq(a1.queue, [0, 1, 2]) && a1.done === false);
+var a2 = F.advance(queue, 0, true);
+check('again sends the card to the end', eq(a2.queue, [0, 1, 2, 0]) && a2.pos === 1);
+check('the original queue is untouched', eq(queue, [0, 1, 2]));
+var a3 = F.advance([0], 0, false);
+check('the last card finishes the deck', a3.done === true);
+var a4 = F.advance([0, 1], 1, true);
+check('again on the last card keeps the deck going', a4.done === false && a4.queue.length === 3);
+
+/* A full session: one card is repeated once, then everything is known. */
+var session = { queue: [0, 1], pos: 0, known: 0, steps: 0 };
+var r1 = F.advance(session.queue, session.pos, true);   /* card 0 goes to the back */
+session.queue = r1.queue; session.pos = r1.pos; session.steps++;
+var r2 = F.advance(session.queue, session.pos, false);  /* card 1 known */
+session.queue = r2.queue; session.pos = r2.pos; session.steps++;
+var r3 = F.advance(session.queue, session.pos, false);  /* card 0 known */
+check('a repeated card comes back before the end', r2.done === false && r3.done === true);
+check('the session took three answers', session.steps + 1 === 3);
+
+check('remaining counts down', F.remaining([0, 1, 2], 1) === 2);
+check('remaining never goes below zero', F.remaining([0], 3) === 0);
+
+lines.push('');
+lines.push(fail === 0 ? 'ALL ' + pass + ' CHECKS PASSED' : fail + ' OF ' + (pass + fail) + ' CHECKS FAILED');
+document.getElementById('out').textContent = lines.join('\n');
+</script>
+</body>
+</html>

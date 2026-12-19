@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14101f">
+<title>بطاقات</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="app" id="app" data-screen="setup">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="30" height="30">
+          <rect x="7" y="11" width="26" height="30" rx="6" fill="#3a2f5e"/>
+          <rect x="15" y="6" width="26" height="30" rx="6" fill="#ffd166"/>
+          <path d="M22 17h12M22 23h12M22 29h7" stroke="#3a2f5e" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong id="appName">بطاقات</strong>
+        <em id="appTag">مراجعة بالبطاقات</em>
+      </span>
+    </div>
+    <button id="langBtn" class="ghost" type="button" aria-label="Language">EN</button>
+  </header>
+
+  <section class="card setup" id="setupScreen">
+    <div class="card-head">
+      <h2 id="setupTitle">البطاقات</h2>
+      <span class="count" id="cardCount">0</span>
+    </div>
+    <textarea id="deck" rows="7" spellcheck="false" placeholder="سؤال = جواب"></textarea>
+    <p class="hint" id="setupHint">بطاقة في كل سطر: السؤال ثم = ثم الجواب. يمكنك استخدام | بدل =.</p>
+    <div class="actions">
+      <button id="startBtn" class="primary" type="button">ابدأ المراجعة</button>
+      <button id="shuffleBtn" class="ghost" type="button">خلط</button>
+    </div>
+  </section>
+
+  <section class="study" id="studyScreen" hidden>
+    <div class="progress">
+      <div class="bar" aria-hidden="true"><span id="barFill"></span></div>
+      <p class="counter" id="counter">0 / 0</p>
+    </div>
+
+    <div class="flip" id="flip" role="button" tabindex="0">
+      <div class="flip-inner" id="flipInner">
+        <div class="face front"><span id="frontText">—</span></div>
+        <div class="face back"><span id="backText">—</span></div>
+      </div>
+    </div>
+    <p class="tap-hint" id="tapHint">اضغط البطاقة لرؤية الجواب</p>
+
+    <div class="study-actions">
+      <button id="knownBtn" class="primary good" type="button">أعرفها</button>
+      <button id="againBtn" class="ghost again" type="button">أعيدها</button>
+    </div>
+    <button id="exitBtn" class="link" type="button">تعديل البطاقات</button>
+  </section>
+
+  <section class="card done" id="doneScreen" hidden>
+    <p class="eyebrow" id="doneLabel">انتهت المجموعة</p>
+    <p class="big" id="doneValue">0</p>
+    <p class="band" id="doneBand">—</p>
+    <div class="actions">
+      <button id="restartBtn" class="primary" type="button">إعادة المراجعة</button>
+      <button id="editBtn" class="ghost" type="button">تعديل البطاقات</button>
+    </div>
+  </section>
+
+  <footer class="foot"><span id="byline">إنشاء أحمد سيد</span></footer>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
